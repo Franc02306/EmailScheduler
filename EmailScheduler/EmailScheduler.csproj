@@ -11,6 +11,7 @@
     <None Remove="appsettings.Development.json" />
     <None Remove="appsettings.json" />
     <None Remove="Queries\TestConnection.sql" />
+    <None Remove="Templates\NotificationEmail.html" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,10 +25,9 @@
     <Content Include="Queries\TestConnection.sql">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Models\" />
+    <Content Include="Templates\NotificationEmail.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
