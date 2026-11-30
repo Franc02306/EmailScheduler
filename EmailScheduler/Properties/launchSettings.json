@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "EmailScheduler": {
+      "commandName": "Project",
+      "commandLineArgs": "--test-viaticos achavarria@koplastindustrial.com"
+    }
+  }
+}

@@ -44,6 +44,13 @@ namespace EmailScheduler.Services
 
             message.Subject = email.Subject;
 
+            if (email.IsHighPriority)
+            {
+                message.Importance = MessageImportance.High;
+                message.Priority = MessagePriority.Urgent;
+                message.XPriority = XMessagePriority.Highest;
+            }
+
             var body = new BodyBuilder { HtmlBody = email.HtmlBody };
 
             foreach (var attachment in email.Attachments)

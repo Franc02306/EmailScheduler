@@ -1,7 +1,6 @@
 ﻿using EmailScheduler.Configuration;
-using EmailScheduler.Helpers;
-using EmailScheduler.Models;
 using EmailScheduler.Services;
+using EmailScheduler.Helpers;
 using Microsoft.Extensions.Configuration;
 
 namespace EmailScheduler
@@ -12,13 +11,15 @@ namespace EmailScheduler
         {
             try
             {
+                LogHelper.Info("Inicio de ejecución de EmailScheduler.");
+
                 var builder = new ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory).AddJsonFile("appsettings.json", optional: false);
 
-#if DEBUG
+                #if DEBUG
                 builder.AddJsonFile("appsettings.Development.json", optional: false);
-#endif
 
-                var settings = builder.Build().Get<AppSettings>()
+                #endif
+                var settings = builder.Build().Get<AppSettings>() 
                     ?? throw new Exception("No se pudo cargar la configuración.");
 
                 var hanaService = new HanaService(settings.ConnectionStrings);
@@ -26,34 +27,28 @@ namespace EmailScheduler
 
                 var result = hanaService.ExecuteQuery("TestConnection.sql");
 
-                Console.WriteLine($"Conexión exitosa: {result.Rows[0]["Schema"]}");
+                LogHelper.Info($"Conexión exitosa: {result.Rows[0]["Schema"]}");
 
-                if (settings.EmailSettings.Enabled)
-                {
-                    var html = TemplateHelper.LoadTemplate("NotificationEmail.html", new Dictionary<string, string>
-                    {
-                        ["Titulo"] = "Prueba de notificación",
-                        ["Destinatario"] = "Administrador",
-                        ["Mensaje"] = "La conexión a SAP HANA y el envío de correos funcionan correctamente."
-                    });
+                var pendingTravelExpenseService = new PendingTravelExpenseService(hanaService, emailService);
 
-                    var email = new EmailMessage
-                    {
-                        To = new() { "fasalazar@koplastindustrial.com" },
-                        Subject = "EmailScheduler - Prueba de envío",
-                        HtmlBody = html
-                    };
+                int failed;
 
-                    await emailService.SendAsync(email);
+                if (args.Length == 0)
+                    failed = await pendingTravelExpenseService.ExecuteAsync();
+                else if (args.Length == 1 && args[0] == "--send-viaticos")
+                    failed = await pendingTravelExpenseService.ExecuteAsync(send: true);
+                else if (args.Length == 2 && args[0] == "--test-viaticos")
+                    failed = await pendingTravelExpenseService.ExecuteAsync(testRecipient: args[1]);
+                else
+                    throw new ArgumentException("Argumentos de ejecución inválidos.");
 
-                    Console.WriteLine("Correo enviado correctamente.");
-                }
+                LogHelper.Info(failed == 0 ? "Proceso finalizado correctamente." : "Proceso finalizado con errores.");
 
-                Environment.ExitCode = 0;
+                Environment.ExitCode = failed == 0 ? 0 : 1;
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"Error: {ex.Message}");
+                LogHelper.Error(ex.Message);
                 Environment.ExitCode = 1;
             }
         }

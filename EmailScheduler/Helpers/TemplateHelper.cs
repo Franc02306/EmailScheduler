@@ -8,7 +8,7 @@ namespace EmailScheduler.Helpers
         /// <summary>
         /// Cargar una plantilla HTML desde un archivo y reemplazar las variables con los valores proporcionados
         /// </summary>
-        public static string LoadTemplate(string fileName, Dictionary<string, string> values)
+        public static string LoadTemplate(string fileName, Dictionary<string, string> values, Dictionary<string, string>? htmlValues = null)
         {
             var path = Path.Combine(AppContext.BaseDirectory, "Templates", fileName);
 
@@ -21,10 +21,13 @@ namespace EmailScheduler.Helpers
             {
                 var key = match.Groups[1].Value;
 
-                if (!values.TryGetValue(key, out var value))
-                    throw new InvalidOperationException($"No se configuró la variable: {key}");
+                if (values.TryGetValue(key, out var value))
+                    return WebUtility.HtmlEncode(value);
 
-                return WebUtility.HtmlEncode(value);
+                if (htmlValues != null && htmlValues.TryGetValue(key, out var htmlValue))
+                    return htmlValue;
+
+                throw new InvalidOperationException($"No se configuró la variable: {key}");
             });
         }
     }

@@ -2,19 +2,43 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>{{Titulo}}</title>
+    <title>Viáticos pendientes de rendición</title>
 </head>
 <body style="margin: 0; padding: 20px; font-family: Arial, sans-serif; font-size: 14px; color: #333333;">
 
-    <h2 style="color: #003366;">{{Titulo}}</h2>
+    <h2 style="background-color: #C00000; color: #FFFFFF; border: 2px solid #FFFFFF; padding: 18px; text-align: center; font-weight: bold;">
+        Viáticos pendientes de rendición
+    </h2>
 
-    <p>Estimado(a) {{Destinatario}},</p>
+    <p>Estimado(a) <strong>{{NOMBREUSU}}</strong>,</p>
 
-    <p>{{Mensaje}}</p>
+    <p>
+        Actualmente, usted cuenta con <strong>{{CANTIDAD_RENDICIONES}}</strong>
+        solicitud(es) de viáticos pendientes de rendición, las cuales se detallan a continuación:
+    </p>
+
+    <table style="border-collapse: collapse; width: 100%; max-width: 600px; font-size: 13px;">
+        <thead>
+            <tr style="background-color: #C00000; color: #FFFFFF;">
+                <th style="border: 1px solid #FFFFFF; padding: 12px; text-align: center; font-weight: bold;">
+                    N° Solicitud
+                </th>
+                <th style="border: 1px solid #FFFFFF; padding: 12px; text-align: center; font-weight: bold;">
+                    Total Monto Solicitado
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            {{DETALLE_RENDICIONES}}
+        </tbody>
+    </table>
+
+    <p style="background-color: #FFF0F0; border-left: 5px solid #C00000; padding: 15px; margin-top: 25px; color: #A00000; font-weight: bold; line-height: 1.6;">
+        Es importante precisar que no se efectuarán nuevos abonos por solicitudes de viático mientras existan solicitudes pendientes de rendición.
+    </p>
 
     <p>
         Saludos cordiales,<br>
-        <strong>Sistema Koplast</strong>
     </p>
 
     <hr style="border: 0; border-top: 1px solid #dddddd;">

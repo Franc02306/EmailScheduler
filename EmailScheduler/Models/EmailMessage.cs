@@ -8,5 +8,6 @@
         public string Subject { get; set; } = string.Empty;
         public string HtmlBody { get; set; } = string.Empty;
         public List<string> Attachments { get; set; } = new();
+        public bool IsHighPriority { get; set; } = false;
     }
 }

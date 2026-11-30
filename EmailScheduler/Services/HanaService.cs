@@ -34,16 +34,5 @@ namespace EmailScheduler.Services
 
             return table;
         }
-
-        /// <summary>
-        /// Realizar una prueba de conexión a la base de datos HANA
-        /// </summary>
-        public bool TestConnection()
-        {
-            using var connection = new OdbcConnection(_connectionString);
-            connection.Open();
-
-            return connection.State == ConnectionState.Open;
-        }
     }
 }
