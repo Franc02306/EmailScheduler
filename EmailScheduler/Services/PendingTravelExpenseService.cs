@@ -1,4 +1,5 @@
-﻿using EmailScheduler.Helpers;
+﻿using EmailScheduler.Configuration;
+using EmailScheduler.Helpers;
 using EmailScheduler.Models;
 using System.Data;
 using System.Globalization;
@@ -12,11 +13,13 @@ namespace EmailScheduler.Services
     {
         private readonly HanaService _hanaService;
         private readonly EmailService _emailService;
+        private readonly EmailSettings _emailSettings;
 
-        public PendingTravelExpenseService(HanaService hanaService, EmailService emailService)
+        public PendingTravelExpenseService(HanaService hanaService, EmailService emailService, EmailSettings emailSettings)
         {
             _hanaService = hanaService;
             _emailService = emailService;
+            _emailSettings = emailSettings;
         }
 
         /// <summary>
@@ -91,9 +94,18 @@ namespace EmailScheduler.Services
 
             int sent = 0;
             int failed = 0;
+            int consecutiveFailures = 0;
+            int processed = 0;
 
-            foreach (var group in testRecipient != null ? groups.Take(1) : groups)
+            if (_emailSettings.MaxConsecutiveFailures <= 0)
+                throw new InvalidOperationException("El límite de errores consecutivos debe ser mayor que cero.");
+
+            var targetGroups = (testRecipient != null ? groups.Take(1) : groups).ToList();
+
+            foreach (var group in targetGroups)
             {
+                processed++;
+
                 try
                 {
                     if (!MailAddress.TryCreate(group.Key, out _))
@@ -132,6 +144,7 @@ namespace EmailScheduler.Services
                     {
                         await _emailService.SendAsync(email);
                         sent++;
+                        consecutiveFailures = 0;
 
                         LogHelper.Info($"Correo enviado a {email.To[0]} | Solicitudes: {requests.Count}");
                     }
@@ -140,14 +153,32 @@ namespace EmailScheduler.Services
                         LogHelper.Info($"Simulación: {user.CorreoUsuario} | Solicitudes: {requests.Count}");
                     }
                 }
+                catch (EmailSendException ex)
+                {
+                    failed++;
+
+                    LogHelper.Error($"Error procesando {group.Key}: {ex.Message}");
+
+                    consecutiveFailures = ex.IsInfrastructureError ? consecutiveFailures + 1 : 0;
+
+                    if (ex.StopBatch || consecutiveFailures >= _emailSettings.MaxConsecutiveFailures)
+                    {
+                        LogHelper.Error("Proceso detenido por una falla general del servicio SMTP.");
+                        break;
+                    }
+                }
                 catch (Exception ex)
                 {
                     failed++;
+                    consecutiveFailures = 0;
+
                     LogHelper.Error($"Error procesando {group.Key}: {ex.Message}");
                 }
             }
 
-            LogHelper.Info($"Resumen: {sent} correos enviados | {failed} errores.");
+            int skipped = targetGroups.Count - processed;
+
+            LogHelper.Info($"Resumen: {sent} correos enviados | {failed} errores | {skipped} destinatarios sin procesar.");
 
             return failed;
         }

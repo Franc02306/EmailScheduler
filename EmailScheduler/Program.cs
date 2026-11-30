@@ -29,7 +29,7 @@ namespace EmailScheduler
 
                 LogHelper.Info($"Conexión exitosa: {result.Rows[0]["Schema"]}");
 
-                var pendingTravelExpenseService = new PendingTravelExpenseService(hanaService, emailService);
+                var pendingTravelExpenseService = new PendingTravelExpenseService(hanaService, emailService, settings.EmailSettings);
 
                 int failed;
 
