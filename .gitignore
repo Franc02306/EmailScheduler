@@ -1,0 +1,56 @@
+﻿# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Compilaciones .NET
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+artifacts/
+
+# Configuraciones sensibles
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+.env
+.env.*
+!.env.example
+secrets.json
+
+# Certificados y credenciales
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+credentials.json
+
+# Logs
+[Ll]ogs/
+*.log
+
+# Archivos temporales
+*.tmp
+*.temp
+*.cache
+*.bak
+*.swp
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# Pruebas
+TestResults/
+coverage/
+
+# Sistema operativo
+Thumbs.db
+Desktop.ini
+.DS_Store
